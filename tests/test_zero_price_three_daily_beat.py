@@ -146,7 +146,7 @@ def test_docker_compose_env_matches_defaults(production_like_beat_env: dict[str,
 
 def test_unrelated_crawler_schedules_unchanged(production_like_beat_env: dict[str, str]) -> None:
     schedule = _load_beat_schedule(production_like_beat_env)
-    assert schedule["usd-irr-rate-daily"]["hour"] == [7, 14]
+    assert schedule["usd-irr-rate-daily"]["hour"] == [8]
     assert schedule["sell-news-daily"]["hour"] == [7, 12]
     assert "bama-ingestion-queue-every-interval" in schedule
     assert "kn-ingestion-queue-every-interval" in schedule

@@ -226,12 +226,11 @@ _usd_irr_rate_beat_enabled = os.getenv("USD_IRR_RATE_BEAT_ENABLED", "1").strip()
     "no",
 }
 if _usd_irr_rate_beat_enabled:
-    # Free-market USD (TGJU price_dollar_rl) twice daily Asia/Tehran:
-    #   11:00 → 07:30 UTC  (Seenad reads usd_irr_rate + sell-news at 11:15)
-    #   18:00 → 14:30 UTC  (afternoon refresh of the same as_of_date row)
-    # Override with USD_IRR_RATE_BEAT_HOURS_UTC (comma-separated) and
-    # USD_IRR_RATE_BEAT_MINUTE_UTC. Legacy USD_IRR_RATE_BEAT_HOUR_UTC is merged
-    # with the 11:00 slot so 18:00 is never dropped by accident.
+    # Free-market USD (TGJU price_dollar_rl) once daily Asia/Tehran:
+    #   12:00 → 08:30 UTC  (Seenad sync at 12:15)
+    # Override with USD_IRR_RATE_BEAT_HOURS_UTC (single hour) and
+    # USD_IRR_RATE_BEAT_MINUTE_UTC. Only the first hour is used if several are set.
+    # Legacy USD_IRR_RATE_BEAT_HOUR_UTC is a single-hour fallback (never merged into two slots).
     try:
         _usd_irr_minute = int(os.getenv("USD_IRR_RATE_BEAT_MINUTE_UTC", "30"))
     except ValueError:
@@ -241,17 +240,18 @@ if _usd_irr_rate_beat_enabled:
     if not _usd_hours_raw:
         _usd_legacy_hour = os.getenv("USD_IRR_RATE_BEAT_HOUR_UTC", "").strip()
         if _usd_legacy_hour:
-            _usd_hours_raw = f"7,{_usd_legacy_hour}"
+            _usd_hours_raw = _usd_legacy_hour
         else:
-            _usd_hours_raw = "7,14"
+            _usd_hours_raw = "8"
     try:
-        _usd_irr_hours = tuple(
+        _usd_irr_hours_parsed = tuple(
             int(part.strip()) for part in _usd_hours_raw.split(",") if part.strip() != ""
         )
-        if not _usd_irr_hours:
+        if not _usd_irr_hours_parsed:
             raise ValueError("empty hours")
+        _usd_irr_hours = (_usd_irr_hours_parsed[0],)
     except ValueError:
-        _usd_irr_hours = (7, 14)
+        _usd_irr_hours = (8,)
 
     _beat_schedule["usd-irr-rate-daily"] = {
         "task": "tasks.usd_irr_rate_scrape",
