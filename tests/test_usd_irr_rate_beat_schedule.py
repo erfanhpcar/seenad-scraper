@@ -1,4 +1,4 @@
-"""USD/IRR Celery Beat schedule (single daily scrape)."""
+"""USD/IRR Celery Beat schedule (canonical 08:30 UTC / 12:00 Tehran)."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ def test_usd_scrape_single_slot_0830_utc() -> None:
     assert len(entry["hour"]) == 1
 
 
-def test_legacy_hours_and_hour_env_cannot_restore_second_slot() -> None:
+def test_stale_legacy_hours_env_keeps_canonical_slot() -> None:
     schedule = _load_beat_schedule(
         {
             "USD_IRR_RATE_BEAT_ENABLED": "1",
@@ -26,10 +26,11 @@ def test_legacy_hours_and_hour_env_cannot_restore_second_slot() -> None:
             "USD_IRR_RATE_BEAT_HOUR_UTC": "14",
         }
     )
-    assert schedule["usd-irr-rate-daily"]["hour"] == [7]
+    assert schedule["usd-irr-rate-daily"]["hour"] == [8]
+    assert schedule["usd-irr-rate-daily"]["minute"] == [30]
 
 
-def test_invalid_hours_falls_back_to_single_default() -> None:
+def test_invalid_hours_env_keeps_canonical_slot() -> None:
     schedule = _load_beat_schedule(
         {
             "USD_IRR_RATE_BEAT_ENABLED": "1",
@@ -37,3 +38,8 @@ def test_invalid_hours_falls_back_to_single_default() -> None:
         }
     )
     assert schedule["usd-irr-rate-daily"]["hour"] == [8]
+
+
+def test_deprecated_benchmark_writer_stays_off() -> None:
+    schedule = _load_beat_schedule({"ZERO_PRICE_BENCHMARK_BEAT_ENABLED": "0"})
+    assert not any(k.startswith("run-zero-price-benchmark") for k in schedule)

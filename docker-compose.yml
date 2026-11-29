@@ -242,8 +242,7 @@ services:
       LISTING_FEEDER_INTERVAL_SECONDS: "300"
       MAPPING_PIPELINE_BEAT_ENABLED: "0"
       USD_IRR_RATE_BEAT_ENABLED: "1"
-      USD_IRR_RATE_BEAT_HOURS_UTC: "8"
-      USD_IRR_RATE_BEAT_MINUTE_UTC: "30"
+      # Schedule fixed in app/celery_app.py at 08:30 UTC (12:00 Tehran); legacy hour env vars ignored.
       SELL_NEWS_BEAT_ENABLED: "1"
       SELL_NEWS_BEAT_HOURS_UTC: "7,12"
       SELL_NEWS_BEAT_MINUTE_UTC: "30"

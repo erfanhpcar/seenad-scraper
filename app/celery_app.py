@@ -226,36 +226,12 @@ _usd_irr_rate_beat_enabled = os.getenv("USD_IRR_RATE_BEAT_ENABLED", "1").strip()
     "no",
 }
 if _usd_irr_rate_beat_enabled:
-    # Free-market USD (TGJU price_dollar_rl) once daily Asia/Tehran:
-    #   12:00 → 08:30 UTC  (Seenad sync at 12:15)
-    # Override with USD_IRR_RATE_BEAT_HOURS_UTC (single hour) and
-    # USD_IRR_RATE_BEAT_MINUTE_UTC. Only the first hour is used if several are set.
-    # Legacy USD_IRR_RATE_BEAT_HOUR_UTC is a single-hour fallback (never merged into two slots).
-    try:
-        _usd_irr_minute = int(os.getenv("USD_IRR_RATE_BEAT_MINUTE_UTC", "30"))
-    except ValueError:
-        _usd_irr_minute = 30
-
-    _usd_hours_raw = os.getenv("USD_IRR_RATE_BEAT_HOURS_UTC", "").strip()
-    if not _usd_hours_raw:
-        _usd_legacy_hour = os.getenv("USD_IRR_RATE_BEAT_HOUR_UTC", "").strip()
-        if _usd_legacy_hour:
-            _usd_hours_raw = _usd_legacy_hour
-        else:
-            _usd_hours_raw = "8"
-    try:
-        _usd_irr_hours_parsed = tuple(
-            int(part.strip()) for part in _usd_hours_raw.split(",") if part.strip() != ""
-        )
-        if not _usd_irr_hours_parsed:
-            raise ValueError("empty hours")
-        _usd_irr_hours = (_usd_irr_hours_parsed[0],)
-    except ValueError:
-        _usd_irr_hours = (8,)
-
+    # Fixed product slot: 12:00 Asia/Tehran == 08:30 UTC (scraper Celery timezone is UTC).
+    # Legacy USD_IRR_RATE_BEAT_HOURS_UTC / USD_IRR_RATE_BEAT_HOUR_UTC are ignored so stale
+    # values such as "7,14" cannot reintroduce 11:00 / 18:00 Tehran runs.
     _beat_schedule["usd-irr-rate-daily"] = {
         "task": "tasks.usd_irr_rate_scrape",
-        "schedule": crontab(hour=_usd_irr_hours, minute=_usd_irr_minute),
+        "schedule": crontab(hour=(8,), minute=30),
     }
 
 _sell_news_beat_enabled = os.getenv("SELL_NEWS_BEAT_ENABLED", "1").strip().lower() not in {
